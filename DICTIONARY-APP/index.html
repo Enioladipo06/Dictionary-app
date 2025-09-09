@@ -20,6 +20,14 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
     />
   </head>
+  <style>
+    body {
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      max-width: 80%;
+      margin: auto;
+      margin-top: 50px;
+    }
+  </style>
   <body class="bg-body-tertiary">
     <div class="container">
       <h1><i class="fa-solid fa-book"></i> Dictionary</h1>
@@ -79,13 +87,32 @@
             document.querySelector("#phonetic").innerText =
               data[0].phonetics[0]?.text || "No phonetic available";
 
-            document.querySelector("#partOfSpeech").innerText =
-              data[0].meanings[0].partOfSpeech;
-            console.log(partOfSpeech);
-            document.querySelector("#definition").innerText =
-              data[0].meanings[0].definitions[0].definition;
+            // document.querySelector("#partOfSpeech").innerText =
+            //   data[0].meanings[0].partOfSpeech;
+            // console.log(partOfSpeech);
+            // document.querySelector("#definition").innerText =
+            //   data[0].meanings[0].definitions[0].definition;
 
+            let definitionContainer = document.querySelector("#definition");
+            definitionContainer.innerHTML = "";
 
+            data[0].meanings.forEach((meaning) => {
+              // Part of speech
+              let part = document.createElement("span");
+              part.className = "badge bg-secondary me-2";
+              part.innerText = meaning.partOfSpeech;
+              definitionContainer.appendChild(part);
+
+              // Definitions
+              let list = document.createElement("ul");
+              meaning.definitions.forEach((def) => {
+                let item = document.createElement("li");
+                item.innerText = def.definition;
+                list.appendChild(item);
+              });
+
+              definitionContainer.appendChild(list);
+            });
 
             playAudio.onclick = () => {
               let audioUrl = data[0].phonetics[0]?.audio;
@@ -96,7 +123,7 @@
               }
             };
             document.querySelector("#resultCard").style.display = "block";
-            document.querySelector('#errorMessage').style.display = "none";
+            document.querySelector("#errorMessage").style.display = "none";
           })
           .catch((error) => {
             console.error("Error:", error);
@@ -115,6 +142,17 @@
       searchInput.addEventListener("keypress", (e) => {
         if (e.key === "Enter") {
           searchWord();
+        }
+      });
+
+      searchInput.addEventListener("input", () => {
+        if (searchInput.value === "") {
+          document.querySelector("#wordTitle").innerText = "";
+          document.querySelector("#phonetic").innerText = "";
+          document.querySelector("#partOfSpeech").innerText = "";
+          document.querySelector("#definition").innerText = "";
+
+          document.querySelector("#resultCard").style.display = "none";
         }
       });
     </script>
